@@ -83,7 +83,7 @@ export function FlowDiagram({ result }: { result: SolveResult }) {
             {t('Anordnung zurücksetzen')}
           </button>
         )}
-        <span className="dim small-text">{t('Strg+Mausrad: zoomen · Ziehen: Ansicht verschieben · Knoten ziehen: Knoten verschieben · Linien zeigen Mengen je Gegenstand (proportional verteilt)')}</span>
+        <span className="dim small-text flow-hint">{t('Strg+Mausrad: zoomen · Ziehen: Ansicht verschieben · Knoten ziehen: Knoten verschieben · Linien zeigen Mengen je Gegenstand (proportional verteilt)')}</span>
         <span className="spacer" />
         <span className="legend">
           <span className="fn-supply">{t('Versorgung')}</span>

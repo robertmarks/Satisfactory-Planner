@@ -1628,3 +1628,163 @@ option.locked {
     grid-template-columns: 1fr;
   }
 }
+
+/* Handy-Layout der Produktionsplanung */
+.plans-toggle {
+  display: none;
+}
+@media (max-width: 700px) {
+  .workspace[data-view='production'] {
+    font-size: 15px;
+  }
+  [data-view='production'] input,
+  [data-view='production'] select {
+    font-size: 16px; /* verhindert Zoom beim Fokussieren */
+  }
+  [data-view='production'] button,
+  [data-view='production'] input:not([type='checkbox']),
+  [data-view='production'] select {
+    min-height: 40px;
+  }
+  [data-view='production'] button {
+    min-width: 40px;
+  }
+  [data-view='production'] input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+  /* Kopfzeile: zwei wischbare Leisten */
+  [data-view='production'] .app-version,
+  [data-view='production'] .topbar > .dim,
+  [data-view='production'] .topbar > .spacer {
+    display: none;
+  }
+  [data-view='production'] .modes,
+  [data-view='production'] .topbar-actions {
+    flex: 1 0 100%;
+    min-width: 0;
+    margin: 0;
+    overflow-x: auto;
+  }
+  [data-view='production'] .save-status {
+    min-width: 0;
+    font-size: 11px;
+  }
+  /* einspaltig */
+  [data-view='production'] .main {
+    flex-direction: column;
+  }
+  [data-view='production'] .plans-toggle {
+    display: block;
+    flex: none;
+    text-align: left;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+  [data-view='production'] .panel-left {
+    display: none;
+    width: 100%;
+    border: none;
+  }
+  [data-view='production'] .panel-left.phone-open {
+    display: block;
+    max-height: 55%;
+  }
+  [data-view='production'] .center {
+    min-height: 0;
+  }
+  [data-view='production'] .production {
+    padding: 0 0 24px;
+  }
+  [data-view='production'] .production-grid,
+  [data-view='production'] .recipe-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-view='production'] .production .row {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 8px 0;
+  }
+  [data-view='production'] .row-label {
+    white-space: normal;
+  }
+  [data-view='production'] .recipe-grid {
+    max-height: 50vh;
+  }
+  [data-view='production'] .recipe-opt {
+    min-height: 44px;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+  [data-view='production'] .section-head,
+  [data-view='production'] .section-actions,
+  [data-view='production'] .inline,
+  [data-view='production'] .suggestions li {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  [data-view='production'] .bottom-body {
+    max-height: 35vh;
+    overflow: auto;
+  }
+  /* Ergebnistabellen: eine Karte je Zeile */
+  [data-view='production'] .table.cards,
+  [data-view='production'] .table.cards tbody {
+    display: block;
+  }
+  [data-view='production'] .table.cards thead {
+    display: none;
+  }
+  [data-view='production'] .table.cards tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    padding: 10px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+  }
+  [data-view='production'] .table.cards td {
+    display: block;
+    padding: 0;
+    border: none;
+    text-align: left;
+    min-width: 0;
+  }
+  [data-view='production'] .table.cards td:first-child {
+    grid-column: 1 / -1;
+    font-weight: 700;
+  }
+  [data-view='production'] .table.cards td.small-text {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+  [data-view='production'] .table.cards td:empty {
+    display: none;
+  }
+  [data-view='production'] .table.cards td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--dim);
+    font-size: 11px;
+    font-weight: 400;
+  }
+  /* Fabrikabgleich bleibt Tabelle, seitlich wischbar */
+  [data-view='production'] .section-body {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  [data-view='production'] .modes button,
+  [data-view='production'] .topbar-actions button {
+    flex: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .flow-hint {
+    display: none;
+  }
+}

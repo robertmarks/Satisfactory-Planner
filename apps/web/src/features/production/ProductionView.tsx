@@ -83,12 +83,16 @@ export function ProductionView({ bottom }: { bottom?: ReactNode }) {
   const factoryId = useUiStore((s) => s.factoryId);
   const setFactory = useUiStore((s) => s.setFactory);
   const [planId, setPlanId] = useState<string | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
   const plans = Object.values(project.productionPlans).filter((p) => p.factoryId === factoryId);
   const plan = (planId && project.productionPlans[planId]?.factoryId === factoryId ? project.productionPlans[planId] : plans[0]) ?? null;
 
   return (
     <>
-      <aside className="panel panel-left" data-tour="production-left">
+      <button className="plans-toggle" data-testid="plans-toggle" aria-expanded={panelOpen} onClick={() => setPanelOpen(!panelOpen)}>
+        {panelOpen ? '▾' : '▸'} {t('Produktionspläne')}{plan ? `: ${plan.name}` : ''}
+      </button>
+      <aside className={`panel panel-left ${panelOpen ? 'phone-open' : ''}`} data-tour="production-left">
         <Section title={t('Fabrik')}>
           <select value={factoryId ?? ''} onChange={(e) => setFactory(e.target.value, project.factories[e.target.value]?.floorIds[0] ?? null)}>
             {Object.values(project.factories).map((f) => (
@@ -491,7 +495,7 @@ function ResultView({ plan, result }: { plan: ProductionPlan; result: SolveResul
       ) : (
         <>
           {recipes.length > 0 && (
-            <table className="table">
+            <table className="table cards">
               <thead>
                 <tr>
                   <th>{t('Rezept')}</th>
@@ -510,14 +514,14 @@ function ResultView({ plan, result }: { plan: ProductionPlan; result: SolveResul
                       {gd.name(r.recipeId)} {gd.recipe(r.recipeId)?.alternate && <Badge kind="info">{t('Alt')}</Badge>}{' '}
                       {r.boost > 0 && <Badge kind="info">{t('Somersloop +{n} %', { n: r.boost * 100 })}</Badge>}
                     </td>
-                    <td>{gd.name(r.building)}</td>
-                    <td className="num">{fmtNum(r.machines, 4)}</td>
-                    <td className="num">
+                    <td data-label={t('Gebäude')}>{gd.name(r.building)}</td>
+                    <td data-label={t('Maschinen (exakt)')} className="num">{fmtNum(r.machines, 4)}</td>
+                    <td data-label={t('Aufstellung')} className="num">
                       {r.machinesCeil} × {fmtNum(r.clockEven * 100, 4)} %
                     </td>
-                    <td className="num">{r.generatedMW > 0 ? <span className="pos">+{fmtNum(r.generatedMW, 1)} MW</span> : `${fmtNum(r.powerMW, 1)} MW`}</td>
-                    <td className="small-text">{r.inputs.map((x) => `${fmtNum(x.perMin, 3)} ${gd.name(x.item)}`).join(', ')}</td>
-                    <td className="small-text">{r.outputs.map((x) => `${fmtNum(x.perMin, 3)} ${gd.name(x.item)}`).join(', ')}</td>
+                    <td data-label={t('Leistung')} className="num">{r.generatedMW > 0 ? <span className="pos">+{fmtNum(r.generatedMW, 1)} MW</span> : `${fmtNum(r.powerMW, 1)} MW`}</td>
+                    <td data-label={t('Eingang /min')} className="small-text">{r.inputs.map((x) => `${fmtNum(x.perMin, 3)} ${gd.name(x.item)}`).join(', ')}</td>
+                    <td data-label={t('Ausgang /min')} className="small-text">{r.outputs.map((x) => `${fmtNum(x.perMin, 3)} ${gd.name(x.item)}`).join(', ')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -526,7 +530,7 @@ function ResultView({ plan, result }: { plan: ProductionPlan; result: SolveResul
           {items.length > 0 && (
             <>
               <h4 className="sub">{t('Mengenbilanz und Transportbedarf')}</h4>
-              <table className="table" data-testid="item-table">
+              <table className="table cards" data-testid="item-table">
                 <thead>
                   <tr>
                     <th>{t('Gegenstand')}</th>
@@ -554,13 +558,13 @@ function ResultView({ plan, result }: { plan: ProductionPlan; result: SolveResul
                           )}
                           {i.supplied > 0 && plan.supplies.find((s) => s.itemId === i.itemId)?.origin === 'import' && <Badge kind="info">{t('Import')}</Badge>}
                         </td>
-                        <td className="num">{i.supplied ? fmtNum(i.supplied, 3) : ''}</td>
-                        <td className="num">{i.produced ? fmtNum(i.produced, 3) : ''}</td>
-                        <td className="num">{i.consumed ? fmtNum(i.consumed, 3) : ''}</td>
-                        <td className="num">{i.target ? fmtNum(i.target, 3) : ''}</td>
-                        <td className="num">{i.surplus > 1e-6 ? <span className="pos">{fmtNum(i.surplus, 3)}</span> : ''}</td>
-                        <td className="num">{i.shortfall > 1e-6 ? <span className="neg">{fmtNum(i.shortfall, 3)}</span> : ''}</td>
-                        <td className="small-text">
+                        <td data-label={t('Versorgung')} className="num">{i.supplied ? fmtNum(i.supplied, 3) : ''}</td>
+                        <td data-label={t('Erzeugung')} className="num">{i.produced ? fmtNum(i.produced, 3) : ''}</td>
+                        <td data-label={t('Verbrauch')} className="num">{i.consumed ? fmtNum(i.consumed, 3) : ''}</td>
+                        <td data-label={t('Ziel')} className="num">{i.target ? fmtNum(i.target, 3) : ''}</td>
+                        <td data-label={t('Überschuss')} className="num">{i.surplus > 1e-6 ? <span className="pos">{fmtNum(i.surplus, 3)}</span> : ''}</td>
+                        <td data-label={t('Fehlmenge')} className="num">{i.shortfall > 1e-6 ? <span className="neg">{fmtNum(i.shortfall, 3)}</span> : ''}</td>
+                        <td data-label={t('Transport')} className="small-text">
                           {fmtNum(i.throughput, 1)} {unit(gd, i.itemId)} → {tn.tier ? gd.name(tn.tier) : `${tn.parallelAtTop} × ${gd.name(tn.topTier ?? '')}`}
                         </td>
                       </tr>

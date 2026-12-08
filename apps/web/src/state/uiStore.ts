@@ -132,8 +132,11 @@ interface UiState {
 let toastSeq = 0;
 let focusSeq = 0;
 
+/** Handys starten in der Produktion, Befunde eingeklappt. */
+const isPhone = typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 700px)').matches;
+
 export const useUiStore = create<UiState>((set) => ({
-  mode: 'factory',
+  mode: isPhone ? 'production' : 'factory',
   factoryId: null,
   floorId: null,
   networkId: null,
@@ -158,7 +161,7 @@ export const useUiStore = create<UiState>((set) => ({
   },
   factoryView: 'plan',
   bottomTab: 'findings',
-  bottomOpen: true,
+  bottomOpen: !isPhone,
   findingsScope: 'view',
   settingsOpen: false,
   diagnoseOpen: false,

@@ -228,7 +228,7 @@ function Workspace({ onOpenList }: { onOpenList: () => void }) {
   const [dragOver, setDragOver] = useState<string | null>(null);
 
   return (
-    <div className="workspace">
+    <div className="workspace" data-view={mode}>
       <header className="topbar">
         <button className="brand" onClick={onOpenList} title={t('Projektliste')}>
           Satisfactory Planner
