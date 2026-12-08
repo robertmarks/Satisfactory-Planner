@@ -1788,3 +1788,109 @@ option.locked {
     display: none;
   }
 }
+
+/* Phone layout and touch controls for the factory floor plan */
+.touch-bar,
+.phone-panels {
+  display: none;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .touch-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    overflow-x: auto;
+    background: var(--overlay);
+  }
+  .touch-bar button {
+    flex: none;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .editor-status {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .workspace[data-view='factory'] {
+    font-size: 15px;
+  }
+  [data-view='factory'] input,
+  [data-view='factory'] select {
+    font-size: 16px;
+  }
+  [data-view='factory'] button,
+  [data-view='factory'] select {
+    min-height: 40px;
+  }
+  [data-view='factory'] .app-version,
+  [data-view='factory'] .topbar > .dim,
+  [data-view='factory'] .topbar > .spacer {
+    display: none;
+  }
+  [data-view='factory'] .modes,
+  [data-view='factory'] .topbar-actions {
+    flex: 1 0 100%;
+    min-width: 0;
+    margin: 0;
+    overflow-x: auto;
+  }
+  [data-view='factory'] .modes button,
+  [data-view='factory'] .topbar-actions button {
+    flex: none;
+  }
+  [data-view='factory'] .save-status {
+    min-width: 0;
+    font-size: 11px;
+  }
+  /* the menu pop-up must not be clipped by the swipeable strip */
+  [data-view='factory'] .menu-pop {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+  }
+  [data-view='factory'] .main {
+    flex-direction: column;
+  }
+  [data-view='factory'] .panel {
+    display: none;
+    width: 100%;
+    border: none;
+  }
+  [data-view='factory'] .main[data-panel='left'] > .panel-left,
+  [data-view='factory'] .main[data-panel='right'] > .panel-right {
+    display: block;
+    flex: 0 1 50%;
+    min-height: 0;
+    order: 2;
+    border-top: 2px solid var(--accent);
+  }
+  [data-view='factory'] .center {
+    min-height: 0;
+  }
+  [data-view='factory'] .editor-toolbar {
+    right: 8px;
+    overflow-x: auto;
+  }
+  [data-view='factory'] .editor-toolbar > * {
+    flex: none;
+  }
+  [data-view='factory'] .phone-panels {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+  }
+  [data-view='factory'] .phone-panels button {
+    flex: 1;
+    min-height: 44px;
+  }
+  [data-view='factory'] kbd {
+    display: none;
+  }
+}

@@ -138,6 +138,10 @@ function Workspace({ onOpenList }: { onOpenList: () => void }) {
   const remote = useProjectStore((s) => s.remote);
   const linkBar = useLinkBar();
   const mode = useUiStore((s) => s.mode);
+  // Phone: which factory side panel is open as a drawer
+  const [phonePanel, setPhonePanel] = useState<'left' | 'right' | null>(null);
+  const tool = useUiStore((s) => s.tool);
+  useEffect(() => setPhonePanel(null), [tool, mode]);
   const setMode = useUiStore((s) => s.setMode);
   const factoryId = useUiStore((s) => s.factoryId);
   const networkId = useUiStore((s) => s.networkId);
@@ -350,7 +354,7 @@ function Workspace({ onOpenList }: { onOpenList: () => void }) {
         </div>
       )}
 
-      <main className="main">
+      <main className="main" data-panel={phonePanel ?? undefined}>
         {mode === 'production' ? (
           <ProductionView bottom={<BottomPanel />} />
         ) : mode === 'transport' ? (
@@ -388,6 +392,16 @@ function Workspace({ onOpenList }: { onOpenList: () => void }) {
           <div className="empty pad">{t('Keine Fabrik vorhanden. Bitte oben eine Fabrik anlegen.')}</div>
         )}
       </main>
+      {mode === 'factory' && (
+        <nav className="phone-panels">
+          <button className={phonePanel === 'left' ? 'active' : ''} onClick={() => setPhonePanel(phonePanel === 'left' ? null : 'left')}>
+            {t('Bauen')}
+          </button>
+          <button className={phonePanel === 'right' ? 'active' : ''} onClick={() => setPhonePanel(phonePanel === 'right' ? null : 'right')}>
+            {t('Eigenschaften')}
+          </button>
+        </nav>
+      )}
       <WelcomeCard />
     </div>
   );

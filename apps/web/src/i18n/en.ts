@@ -1,5 +1,9 @@
 /** Englische Übersetzungen der Oberfläche (deutscher Quelltext → Englisch). Erzeugt aus den t()-Texten, gepflegt von Hand. */
 export const UI_EN: Record<string, string> = {
+  "Bauen": "Build",
+  "Einpassen": "Fit",
+  "Punkt zurück": "Remove point",
+  "Fläche abschließen": "Finish area",
   "Fabrikgrundriss": "Factory floor plan",
   "Produktion": "Production",
   "Transport": "Transport",

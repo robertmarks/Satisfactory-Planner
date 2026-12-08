@@ -106,6 +106,8 @@ function PlanEditor() {
   const tileOpacity = usePrefs((s) => s.mapOpacity);
   const marks = useFindingMarks();
   const statusRef = useRef<HTMLSpanElement | null>(null);
+  const touchRef = useRef(false);
+  const actionRef = useRef<(action: string) => void>(() => undefined);
 
   const scene = useMemo(() => buildScene(project, gd, factoryId, floorId), [project, gd, factoryId, floorId]);
   const otherFloorOpacity = usePrefs((s) => s.otherFloorOpacity);
@@ -134,7 +136,15 @@ function PlanEditor() {
 
   const { canvasRef, viewport, requestDraw } = useCanvas({
     draw: (ctx, vp) => draw(ctx, vp),
-    onPointerDown: (e) => pointerDown(e),
+    onPointerDown: (e) => {
+      touchRef.current = e.touch;
+      pointerDown(e);
+    },
+    onTouchDrag: (e) => touchDrag(e),
+    onPointerCancel: () => {
+      it.current.drag = null;
+      requestDraw();
+    },
     onPointerMove: (e) => pointerMove(e),
     onPointerUp: (e) => pointerUp(e),
     onDoubleClick: () => finishAreaPolygon(),
@@ -185,7 +195,8 @@ function PlanEditor() {
         minY: Math.min(...rects.map((r) => r.minY)),
         maxX: Math.max(...rects.map((r) => r.maxX)),
         maxY: Math.max(...rects.map((r) => r.maxY)),
-      });
+        // phones: keep clear of the toolbar and the touch buttons
+      }, window.matchMedia('(max-width: 700px)').matches ? 76 : undefined);
     }
     requestDraw();
     updateStatus();
@@ -202,7 +213,18 @@ function PlanEditor() {
       (w ? ` · ${t('Welt')} ${w.x.toFixed(0)} / ${w.y.toFixed(0)} m` : '');
   }
 
-  const tolM = () => 6 / viewport.scale;
+  const tolM = () => (touchRef.current ? 14 : 6) / viewport.scale;
+
+  /** One finger moves what is already selected, otherwise it pans; placing tools aim and release. */
+  function touchDrag(e: PointerInfo): 'pan' | 'tool' | 'aim' {
+    touchRef.current = true;
+    const L = live.current;
+    if (L.tool.kind === 'area') return 'tool';
+    if (L.tool.kind !== 'select') return 'aim';
+    if (vertexAt(e.screen)) return 'tool';
+    const ref = hitToRef(hit(e.world));
+    return ref && L.selection.some((s) => s.id === ref.id) ? 'tool' : 'pan';
+  }
 
   /**
    * Gewinnungsgebäude rasten auf einem passenden, freien Vorkommen ein, wenn
@@ -315,7 +337,7 @@ function PlanEditor() {
     if (!a || a.floorId !== L.floorId || a.locked) return null;
     const index = a.polygon.findIndex((q) => {
       const s = viewport.toScreen(q);
-      return Math.hypot(s.x - screen.x, s.y - screen.y) <= 7;
+      return Math.hypot(s.x - screen.x, s.y - screen.y) <= (touchRef.current ? 20 : 7);
     });
     return index >= 0 ? { areaId: a.id, index } : null;
   }
@@ -873,7 +895,7 @@ function PlanEditor() {
   // ------------------------------------------------------------------ Tastatur
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent, forced?: string) => {
       if (isTyping() || e.defaultPrevented) return;
       const L = live.current;
       const i = it.current;
@@ -911,7 +933,7 @@ function PlanEditor() {
         return;
       }
 
-      const action = matchAction(e, 'factory', usePrefs.getState().bindings);
+      const action = forced ?? matchAction(e, 'factory', usePrefs.getState().bindings);
       if (!action) return;
       const linkKey = (kind: 'belt' | 'pipe') => {
         // Erneut drücken bei aktivem Werkzeug: Verlegemodus weiterschalten
@@ -1067,6 +1089,13 @@ function PlanEditor() {
       }
       requestDraw();
     };
+    // Touch buttons run the same actions as the keyboard
+    actionRef.current = (a) => {
+      const key = ({ cancel: 'Escape', finish: 'Enter', back: 'Backspace' } as Record<string, string>)[a];
+      onKey(new KeyboardEvent('keydown', { key: key ?? '' }), key ? undefined : a);
+      requestDraw();
+      updateStatus();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1092,6 +1121,19 @@ function PlanEditor() {
     <div className="editor" data-tour="factory-canvas">
       <canvas ref={canvasRef} className="editor-canvas" tabIndex={0} data-tool={tool.kind} />
       <EditorToolbar />
+      <div className="touch-bar">
+        {(tool.kind !== 'select' || selection.length > 0) && <button onClick={() => actionRef.current('cancel')}>{t('Abbrechen')}</button>}
+        {tool.kind === 'area' && <button onClick={() => actionRef.current('finish')}>{t('Fläche abschließen')}</button>}
+        {(tool.kind === 'area' || tool.kind === 'link') && <button onClick={() => actionRef.current('back')}>{t('Punkt zurück')}</button>}
+        {(tool.kind === 'place' || tool.kind === 'group' || (tool.kind === 'select' && selection.length > 0)) && <button onClick={() => actionRef.current('factory.rotate')}>{t('Drehen')}</button>}
+        {tool.kind === 'select' && selection.length > 0 && (
+          <>
+            <button onClick={() => actionRef.current('factory.duplicate')}>{t('Duplizieren')}</button>
+            <button className="danger" onClick={() => actionRef.current('factory.delete')}>{t('Löschen')}</button>
+          </>
+        )}
+        <button onClick={() => actionRef.current('factory.fit')}>{t('Einpassen')}</button>
+      </div>
       <div className="editor-status">
         <span ref={statusRef} />
         <span className="editor-hint">{toolHint(tool)}</span>
