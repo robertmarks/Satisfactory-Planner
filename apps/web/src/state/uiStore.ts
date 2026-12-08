@@ -132,7 +132,7 @@ interface UiState {
 let toastSeq = 0;
 let focusSeq = 0;
 
-/** Handys starten in der Produktion, Befunde eingeklappt. */
+/** Phones start in the production calculator with findings closed. */
 const isPhone = typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 700px)').matches;
 
 export const useUiStore = create<UiState>((set) => ({

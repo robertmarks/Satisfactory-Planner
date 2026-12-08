@@ -1,7 +1,6 @@
-# Veröffentlichung: Ein Tag „v<Version>“ baut die eigenständige Web-App,
-# stellt sie auf GitHub Pages bereit und legt das Release an, gegen das die
-# Versionsprüfung der App vergleicht. Von Hand (workflow_dispatch) nur Pages.
-name: Veröffentlichen
+# Publishing: a tag "v<version>" builds the standalone web app, deploys it to
+# GitHub Pages and creates the release. A manual run only deploys Pages.
+name: Publish
 
 on:
   push:
@@ -27,14 +26,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Tag passt zur Version in package.json
+      - name: Tag matches the version in package.json
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           v="v$(node -p "require('./package.json').version")"
-          if [ "$v" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME passt nicht zu package.json ($v)"; exit 1; fi
+          if [ "$v" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME does not match package.json ($v)"; exit 1; fi
       - run: npm run typecheck
       - run: npm test
-      - name: Eigenständige Web-App bauen
+      - name: Build the standalone web app
         run: GIT_COMMIT="${GITHUB_SHA::7}" npm run build
         env:
           SATIS_STANDALONE: '1'
@@ -55,12 +54,12 @@ jobs:
         uses: actions/deploy-pages@v4
 
   release:
-    # Erst nach der Bereitstellung, damit „neue Version“ nie auf eine fehlende Seite zeigt
+    # Only after deploying, so "new version" never points to a missing page
     needs: deploy
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
-      - name: Release anlegen
+      - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Version ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag

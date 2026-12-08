@@ -1629,7 +1629,7 @@ option.locked {
   }
 }
 
-/* Handy-Layout der Produktionsplanung */
+/* Phone layout for the production calculator */
 .plans-toggle {
   display: none;
 }
@@ -1639,7 +1639,7 @@ option.locked {
   }
   [data-view='production'] input,
   [data-view='production'] select {
-    font-size: 16px; /* verhindert Zoom beim Fokussieren */
+    font-size: 16px; /* stops zooming on focus */
   }
   [data-view='production'] button,
   [data-view='production'] input:not([type='checkbox']),
@@ -1654,7 +1654,7 @@ option.locked {
     height: 20px;
     flex: none;
   }
-  /* Kopfzeile: zwei wischbare Leisten */
+  /* header: two swipeable strips */
   [data-view='production'] .app-version,
   [data-view='production'] .topbar > .dim,
   [data-view='production'] .topbar > .spacer {
@@ -1671,7 +1671,7 @@ option.locked {
     min-width: 0;
     font-size: 11px;
   }
-  /* einspaltig */
+  /* one column */
   [data-view='production'] .main {
     flex-direction: column;
   }
@@ -1727,7 +1727,7 @@ option.locked {
     max-height: 35vh;
     overflow: auto;
   }
-  /* Ergebnistabellen: eine Karte je Zeile */
+  /* result tables become one card per row */
   [data-view='production'] .table.cards,
   [data-view='production'] .table.cards tbody {
     display: block;
@@ -1770,7 +1770,7 @@ option.locked {
     font-size: 11px;
     font-weight: 400;
   }
-  /* Fabrikabgleich bleibt Tabelle, seitlich wischbar */
+  /* factory comparison stays a table and swipes sideways */
   [data-view='production'] .section-body {
     overflow-x: auto;
   }
