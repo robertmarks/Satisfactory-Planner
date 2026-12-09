@@ -236,4 +236,35 @@ describe('Produktionsplan ↔ Fabrik', () => {
     cmp = compareBalance(p, gd, factory.id, null);
     expect(cmp.recipes.find((r) => r.recipeId === 'Recipe_IronPlate_C')!.angeschlossen).toBe(1);
   });
+
+  it('Planabgleich: Zielmenge ändern legt an bzw. entfernt nur nicht platzierte, selbst angelegte Maschinen', () => {
+    const p = newProject();
+    const { factory, floorId } = firstFactory(p);
+    const planId = prod.addPlan(p, factory.id, 'Sync');
+    const sync = (rate: number) => {
+      prod.updatePlan(p, gd, planId, { targets: [{ itemId: 'Desc_IronPlate_C', ratePerMin: rate }] });
+      const res = solveProduction(gd, p.productionPlans[planId]!);
+      return prod.syncPlanMachines(p, gd, p.productionPlans[planId]!, res.recipes.map((r) => ({ recipeId: r.recipeId, machines: r.machines })));
+    };
+    const of = (recipeId: string) => Object.values(p.buildings).filter((b) => b.recipeId === recipeId);
+    expect(sync(45).created).toBe(6);
+    // Konstruktor platzieren: bleibt beim Verkleinern erhalten
+    const placed = of('Recipe_IronPlate_C')[0]!;
+    ops.placeBuilding(p, placed.id, { floorId, x: 0, y: 0, zOffsetM: 0, rotationDeg: 0 });
+    // 45 → 15: 0,75 Konstruktoren → 1, 22,5 Barren → 1 Schmelzofen
+    const down = sync(15);
+    expect(down.removed).toBe(4);
+    expect(of('Recipe_IronPlate_C')).toHaveLength(1);
+    expect(of('Recipe_IngotIron_C')).toHaveLength(1);
+    expect(of('Recipe_IronPlate_C')[0]!.placement).not.toBeNull();
+    // Wieder größer: wird ergänzt, Takt bleibt im Soll
+    expect(sync(60).created).toBeGreaterThan(0);
+    expect(of('Recipe_IronPlate_C')).toHaveLength(3);
+    // Ohne Änderung nichts zu tun
+    expect(sync(60)).toMatchObject({ created: 0, removed: 0, adjusted: 0 });
+    // Ziel entfernen: nicht platzierte verschwinden, die platzierte bleibt und wird gemeldet
+    const none = sync(0);
+    expect(none.surplusPlaced).toBeGreaterThanOrEqual(1);
+    expect(of('Recipe_IronPlate_C').every((b) => b.placement)).toBe(true);
+  });
 });

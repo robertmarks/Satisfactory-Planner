@@ -134,6 +134,8 @@ export const BuildingSchema = z.object({
   type: z.string(),
   label: z.string().default(''),
   recipeId: z.string().nullable().default(null),
+  /** Vom Planabgleich angelegt: Produktionsplan, der das Gebäude angelegt hat (nur diese dürfen automatisch entfernt werden). */
+  fromPlanId: id.nullable().optional(),
   /** Takt als Faktor (1 = 100 %). */
   clock: finite.positive().default(1),
   somersloops: z.number().int().min(0).default(0),
@@ -290,6 +292,8 @@ export const ProductionPlanSchema = z.object({
     .default({ generators: [] }),
   /** Alternativrezepte vorschlagen, die Rohstoffe sparen. */
   suggestAlternates: z.boolean().default(false),
+  /** Maschinen der Fabrik automatisch an den Plan anpassen (Anzahl und Takt, nie platzierte Gebäude verschieben). */
+  syncFactory: z.boolean().optional(),
 });
 export type ProductionPlan = z.infer<typeof ProductionPlanSchema>;
 

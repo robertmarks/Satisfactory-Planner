@@ -2,7 +2,7 @@
  * Produktionsplanung: Ziele, Versorgung, Rezeptauswahl, Ergebnis des
  * LP-Solvers (Tabelle oder Diagramm) und Abgleich mit den Maschinen der Fabrik.
  */
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   allowedRecipes,
   cachedFactoryFlow,
@@ -191,6 +191,21 @@ function PlanBody({ plan }: { plan: ProductionPlan }) {
   const locked = lockedRecipesOf(project, gd);
   const result = useMemo(() => solveProduction(gd, plan, { existingMachines: buildings, locked }), [gd, plan, buildings, locked]);
   const upd = (label: string, patch: ops.PlanPatch) => apply(label, (d, g) => ops.updatePlan(d, g, plan.id, patch));
+  // Keep the factory's machines in step with the plan (one undo step per change; no-ops add nothing)
+  const syncKey = !!plan.syncFactory && !plan.limitToExistingMachines ? result.recipes.map((x) => `${x.recipeId}:${Math.round(x.machines * 1e4)}`).join('|') : null;
+  const lastSync = useRef<string | null>(null);
+  useEffect(() => {
+    if (syncKey === null) {
+      lastSync.current = null;
+      return;
+    }
+    if (lastSync.current === `${plan.id}#${syncKey}`) return;
+    lastSync.current = `${plan.id}#${syncKey}`;
+    const r = apply(t('Fabrik mit Plan abgleichen'), (d, g) => ops.syncPlanMachines(d, g, plan, result.recipes.map((x) => ({ recipeId: x.recipeId, machines: x.machines }))));
+    if (r && (r.created || r.removed || r.surplusPlaced))
+      useUiStore.getState().toast(t('Fabrik abgeglichen: {n} angelegt, {m} entfernt, {k} platzierte Maschine(n) nicht mehr nötig.', { n: r.created, m: r.removed, k: r.surplusPlaced }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [syncKey, plan.id]);
   const targetLabel = plan.mode === 'maximize' ? t('Verhältnis ändern') : t('Menge ändern');
 
   return (
@@ -602,6 +617,9 @@ function BalanceView({ plan, result }: { plan: ProductionPlan; result: SolveResu
         <span className="inline">
           <label className="check-row small-text" title={t('Takte aller Maschinen eines Rezepts gleichmäßig auf das Soll setzen')}>
             <input type="checkbox" checked={adjust} onChange={(e) => setAdjust(e.target.checked)} /> {t('Takt anpassen')}
+          </label>
+          <label className="check-row small-text" title={t('Maschinen der Fabrik automatisch an Zielprodukte und Rezepte anpassen. Platzierte Gebäude, Bänder und Rohre bleiben unverändert.')}>
+            <input type="checkbox" checked={!!plan.syncFactory} disabled={plan.limitToExistingMachines} onChange={(e) => apply(t('Abgleich ändern'), (d, g) => ops.updatePlan(d, g, plan.id, { syncFactory: e.target.checked }))} /> {t('Fabrik automatisch abgleichen')}
           </label>
           <button
             className="primary"

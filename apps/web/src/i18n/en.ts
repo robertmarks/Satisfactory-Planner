@@ -1,5 +1,10 @@
 /** Englische Übersetzungen der Oberfläche (deutscher Quelltext → Englisch). Erzeugt aus den t()-Texten, gepflegt von Hand. */
 export const UI_EN: Record<string, string> = {
+  "Fabrik mit Plan abgleichen": "Sync factory with plan",
+  "Abgleich ändern": "Change sync",
+  "Fabrik automatisch abgleichen": "Keep factory in sync",
+  "Maschinen der Fabrik automatisch an Zielprodukte und Rezepte anpassen. Platzierte Gebäude, Bänder und Rohre bleiben unverändert.": "Automatically adjust the factory's machines to the targets and recipes. Placed buildings, belts and pipes stay as they are.",
+  "Fabrik abgeglichen: {n} angelegt, {m} entfernt, {k} platzierte Maschine(n) nicht mehr nötig.": "Factory synced: {n} added, {m} removed, {k} placed machine(s) no longer needed.",
   "Bauen": "Build",
   "Einpassen": "Fit",
   "Punkt zurück": "Remove point",

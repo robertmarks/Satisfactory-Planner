@@ -7,6 +7,7 @@ import { tr } from '../../i18n/index.ts';
 import { newId } from '../../model/ids.ts';
 import type { Building, ProductionPlan, Project } from '../../model/schema.ts';
 import { OpError } from '../errors.ts';
+import { removeBuildings } from './factory.ts';
 
 export function addPlan(p: Project, factoryId: string, name: string): string {
   if (!p.factories[factoryId]) throw new OpError(tr('{what} nicht gefunden.', { what: tr('Fabrik') }));
@@ -74,7 +75,7 @@ export function materializePlan(
   gd: GameDataIndex,
   factoryId: string,
   targets: MaterializeTarget[],
-  opts: { adjustClocks: boolean },
+  opts: { adjustClocks: boolean; fromPlanId?: string },
 ): { created: string[]; adjusted: number } {
   if (!p.factories[factoryId]) throw new OpError(tr('{what} nicht gefunden.', { what: tr('Fabrik') }));
   const created: string[] = [];
@@ -93,6 +94,7 @@ export function materializePlan(
         type,
         label: '',
         recipeId: t.recipeId,
+        fromPlanId: opts.fromPlanId ?? null,
         clock: 1,
         somersloops: 0,
         placement: null,
@@ -121,4 +123,40 @@ export function materializePlan(
     }
   }
   return { created, adjusted };
+}
+
+/**
+ * Gleicht die Maschinen der Fabrik mit dem Plan ab: legt fehlende an, setzt Takte
+ * und entfernt überzählige. Entfernt werden nur nicht platzierte Gebäude, die dieser
+ * Plan selbst angelegt hat. Platzierte Gebäude, Bänder und Rohre bleiben unberührt;
+ * `surplusPlaced` zählt platzierte Maschinen, die der Plan nicht mehr braucht.
+ */
+export function syncPlanMachines(
+  p: Project,
+  gd: GameDataIndex,
+  plan: ProductionPlan,
+  targets: MaterializeTarget[],
+): { created: number; removed: number; adjusted: number; surplusPlaced: number } {
+  const { created, adjusted } = materializePlan(p, gd, plan.factoryId, targets, { adjustClocks: true, fromPlanId: plan.id });
+  const need = new Map(targets.map((x) => [x.recipeId, Math.max(1, Math.ceil(x.machines - 1e-6))]));
+  const inFactory = Object.values(p.buildings).filter((b) => b.factoryId === plan.factoryId && b.recipeId);
+  const byRecipe = new Map<string, Building[]>();
+  for (const b of inFactory) byRecipe.set(b.recipeId!, [...(byRecipe.get(b.recipeId!) ?? []), b]);
+  const drop: string[] = [];
+  let surplusPlaced = 0;
+  for (const [recipeId, list] of byRecipe) {
+    // Nur Rezepte betrachten, die dieser Plan angelegt hat oder braucht
+    if (!need.has(recipeId) && !list.some((b) => b.fromPlanId === plan.id)) continue;
+    let extra = list.length - (need.get(recipeId) ?? 0);
+    for (const b of list) {
+      if (extra <= 0) break;
+      if (!b.placement && b.fromPlanId === plan.id) {
+        drop.push(b.id);
+        extra--;
+      }
+    }
+    if (extra > 0) surplusPlaced += extra;
+  }
+  if (drop.length) removeBuildings(p, drop);
+  return { created: created.length, removed: drop.length, adjusted, surplusPlaced };
 }
