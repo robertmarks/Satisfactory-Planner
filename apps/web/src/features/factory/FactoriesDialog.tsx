@@ -52,6 +52,14 @@ export function FactoriesDialog({ onClose }: { onClose: () => void }) {
                   })}
                 </span>
               </button>
+              <button
+                onClick={() => {
+                  const name = window.prompt(t('Neuer Name der Fabrik'), f.name)?.trim();
+                  if (name && name !== f.name) apply(t('Fabrik umbenennen'), (d) => ops.updateFactory(d, f.id, { name }));
+                }}
+              >
+                {t('Umbenennen')}
+              </button>
               <button className="danger" onClick={() => remove(f.id)}>
                 {t('Löschen')}
               </button>

@@ -346,6 +346,19 @@ function Workspace({ onOpenList }: { onOpenList: () => void }) {
             </button>
             {factoryId && factories.length > 0 && (
               <button
+                className="small"
+                data-testid="factory-rename"
+                onClick={() => {
+                  const f = project.factories[factoryId];
+                  const name = f && window.prompt(t('Neuer Name der Fabrik'), f.name)?.trim();
+                  if (name && name !== f?.name) apply(t('Fabrik umbenennen'), (d) => ops.updateFactory(d, factoryId, { name }));
+                }}
+              >
+                {t('Umbenennen')}
+              </button>
+            )}
+            {factoryId && factories.length > 0 && (
+              <button
                 className="small danger"
                 onClick={() => {
                   const f = project.factories[factoryId];

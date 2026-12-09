@@ -8,6 +8,8 @@ export const UI_EN: Record<string, string> = {
   "Nach links": "Left",
   "Nach oben": "Up",
   "Mehr": "More",
+  "Umbenennen": "Rename",
+  "Neuer Name der Fabrik": "New factory name",
   "keine Grenze eingetragen": "no limit set",
   "Rohstoffbedarf": "Raw resource demand",
   "Nur eingetragene Versorgung verwenden": "Only use listed supplies",
