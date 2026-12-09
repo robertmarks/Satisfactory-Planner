@@ -30,7 +30,7 @@ export interface SolveOptions {
   existingMachines?: Building[];
   /** Gesperrte Rezepte (Freischaltung, siehe `unlockState`); werden nicht verwendet. */
   locked?: ReadonlySet<string>;
-  /** Intern: keine zweite Rechnung für den Mehrbedarf an Versorgung. */
+  /** Internal: skip the second solve that computes the extra supply needed. */
   skipExtraSupply?: boolean;
 }
 
@@ -69,7 +69,7 @@ export interface Bottleneck {
   kind: 'supply' | 'machines' | 'no-source';
   id: string;
   message: string;
-  /** Nur bei voll ausgeschöpfter Versorgung: zusätzlich nötige Menge pro Minute, damit alle Ziele erreichbar sind. */
+  /** Only for a fully used supply: extra amount per minute needed so that all targets are reachable. */
   extraPerMin?: number;
 }
 
@@ -318,7 +318,7 @@ export function solveProduction(gd: GameDataIndex, plan: ProductionPlan, opts: S
     if (s.max !== null && s.max > 0 && get(`s:${i}`) >= s.max - 1e-6 && (maximize || [...itemRes.values()].some((r) => r.shortfall > EPS)))
       bottlenecks.push({ kind: 'supply', id: i, message: tr('{item}: Versorgung voll ausgeschöpft ({max}/min).', { item: gd.name(i), max: formatNumber(s.max, 3) }) });
   }
-  // Mehrbedarf: Versorgungsgrenzen aufheben, die voll ausgeschöpft sind, und neu rechnen
+  // Extra supply needed: lift the supply limits that are fully used and solve again
   if (!maximize && !opts.skipExtraSupply && [...itemRes.values()].some((r) => r.shortfall > EPS)) {
     const full = bottlenecks.filter((b) => b.kind === 'supply' && supplyOf.get(b.id)?.max);
     if (full.length) {

@@ -3,7 +3,7 @@ import { useProjectStore } from '../../state/projectStore';
 import { useUiStore } from '../../state/uiStore';
 import { t } from '../../i18n';
 
-/** Alle Fabriken des Projekts auf einen Blick, mit Löschen je Zeile (auch gut mit dem Finger bedienbar). */
+/** All factories of the project at a glance, with a delete button per row (easy to use by touch). */
 export function FactoriesDialog({ onClose }: { onClose: () => void }) {
   const project = useProjectStore((s) => s.project)!;
   const apply = useProjectStore((s) => s.apply);

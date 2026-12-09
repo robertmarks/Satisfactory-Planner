@@ -269,8 +269,8 @@ describe('Produktionsplan ↔ Fabrik', () => {
   });
 });
 
-describe('Mehrbedarf an Versorgung', () => {
-  it('nennt, wie viel mehr eines begrenzten Rohstoffs für das Ziel nötig ist', () => {
+describe('Extra supply needed', () => {
+  it('reports how much more of a capped resource the target needs', () => {
     const pl = plan({
       targets: [{ itemId: 'Desc_IronPlate_C', ratePerMin: 900 }],
       supplies: [{ itemId: 'Desc_OreIron_C', maxPerMin: 1000, origin: 'local' }],
@@ -280,7 +280,7 @@ describe('Mehrbedarf an Versorgung', () => {
     const b = res.bottlenecks.find((x) => x.id === 'Desc_OreIron_C');
     expect(res.items.some((i) => i.shortfall > 1e-6)).toBe(true);
     expect(b?.extraPerMin).toBeCloseTo(350, 3);
-    // Mit der Grenze plus Mehrbedarf ist das Ziel erreichbar
+    // With the limit plus the extra amount the target is reachable
     const ok = solveProduction(gd, { ...pl, supplies: [{ itemId: 'Desc_OreIron_C', maxPerMin: 1000 + b!.extraPerMin! + 1e-6, origin: 'local' }] });
     expect(ok.items.some((i) => i.shortfall > 1e-6)).toBe(false);
   });
