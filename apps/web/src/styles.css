@@ -1894,3 +1894,90 @@ option.locked {
     display: none;
   }
 }
+
+/* Factory manager and project list on phones */
+.factories-row {
+  display: flex;
+  gap: 8px;
+  padding: 6px 12px;
+  align-items: stretch;
+}
+.factories-name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-height: 44px;
+}
+.factories-row .danger {
+  min-width: 72px;
+}
+.project-bulk {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.project-table .sel {
+  width: 1%;
+}
+.project-table tr.picked {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.only-phone {
+  display: none;
+}
+@media (max-width: 700px) {
+  .only-phone {
+    display: block;
+  }
+  .project-table input[type='checkbox'] {
+    width: 22px;
+    height: 22px;
+  }
+  .project-table,
+  .project-table tbody {
+    display: block;
+  }
+  .project-table thead tr {
+    display: flex;
+    padding: 4px 10px;
+  }
+  .project-table thead th:not(.sel) {
+    display: none;
+  }
+  .project-table tbody tr {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 4px 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .project-table td {
+    display: block;
+    padding: 0;
+    border: none;
+    min-width: 0;
+  }
+  .project-table td.hide-phone {
+    display: none;
+  }
+  .project-table td.sel {
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+  .project-table td.pname a {
+    font-size: 16px;
+    word-break: break-word;
+  }
+  .project-table td.actions {
+    grid-column: 2;
+    text-align: left;
+  }
+  .project-table td.actions button {
+    margin: 0 8px 0 0;
+    min-height: 40px;
+  }
+}

@@ -1,5 +1,13 @@
 /** Englische Übersetzungen der Oberfläche (deutscher Quelltext → Englisch). Erzeugt aus den t()-Texten, gepflegt von Hand. */
 export const UI_EN: Record<string, string> = {
+  "{n} Projekte endgültig löschen?": "Permanently delete {n} projects?",
+  "{n} ausgewählte löschen": "Delete {n} selected",
+  "Auswahl aufheben": "Clear selection",
+  "Alle auswählen": "Select all",
+  "Auswählen": "Select",
+  "Verwalten": "Manage",
+  "Fabriken verwalten": "Manage factories",
+  "Keine Fabriken im Projekt.": "No factories in this project.",
   "Fabrik mit Plan abgleichen": "Sync factory with plan",
   "Abgleich ändern": "Change sync",
   "Fabrik automatisch abgleichen": "Keep factory in sync",
