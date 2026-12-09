@@ -8,6 +8,8 @@ export const UI_EN: Record<string, string> = {
   "Nach links": "Left",
   "Nach oben": "Up",
   "Mehr": "More",
+  "Für alle Ziele fehlen {n}/min – nötig: {m}/min.": "{n}/min short for all targets – needed: {m}/min.",
+  "Auf {m}/min erhöhen": "Raise to {m}/min",
   "{n} Projekte endgültig löschen?": "Permanently delete {n} projects?",
   "{n} ausgewählte löschen": "Delete {n} selected",
   "Auswahl aufheben": "Clear selection",

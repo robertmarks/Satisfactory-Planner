@@ -238,8 +238,18 @@ function PlanBody({ plan }: { plan: ProductionPlan }) {
               ? t('Im Modus „Maximieren“ stehen nur hier eingetragene Mengen zur Verfügung (Wasser unbegrenzt).')
               : t('Rohstoffe sind ohne Eintrag unbegrenzt. Einträge begrenzen Rohstoffe oder erlauben Zulieferungen von Zwischenprodukten.')}
           </p>
-          {plan.supplies.map((s, i) => (
+          {plan.supplies.map((s, i) => {
+            const extra = result.bottlenecks.find((b) => b.kind === 'supply' && b.id === s.itemId)?.extraPerMin;
+            return (
             <Row key={s.itemId} label={gd.name(s.itemId)}>
+              {extra !== undefined && s.maxPerMin !== null && (
+                <p className="supply-extra neg">
+                  {t('Für alle Ziele fehlen {n}/min – nötig: {m}/min.', { n: fmtNum(extra, 3), m: fmtNum(s.maxPerMin + extra, 3) })}{' '}
+                  <button className="small" onClick={() => upd(t('Versorgung ändern'), { supplies: plan.supplies.map((x, k) => (k === i ? { ...x, maxPerMin: Math.ceil((s.maxPerMin! + extra) * 1000) / 1000 } : x)) })}>
+                    {t('Auf {m}/min erhöhen', { m: fmtNum(Math.ceil((s.maxPerMin + extra) * 1000) / 1000, 3) })}
+                  </button>
+                </p>
+              )}
               <span className="inline">
                 <NumberField value={s.maxPerMin ?? NaN} min={0} suffix={unit(gd, s.itemId)} onCommit={(v) => upd(t('Versorgung ändern'), { supplies: plan.supplies.map((x, k) => (k === i ? { ...x, maxPerMin: v } : x)) })} />
                 <select
@@ -255,7 +265,8 @@ function PlanBody({ plan }: { plan: ProductionPlan }) {
                 </button>
               </span>
             </Row>
-          ))}
+            );
+          })}
           <ItemPicker
             placeholder={t('Versorgung hinzufügen …')}
             onPick={(id) =>

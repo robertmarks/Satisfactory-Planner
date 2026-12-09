@@ -30,6 +30,8 @@ export interface SolveOptions {
   existingMachines?: Building[];
   /** Gesperrte Rezepte (Freischaltung, siehe `unlockState`); werden nicht verwendet. */
   locked?: ReadonlySet<string>;
+  /** Intern: keine zweite Rechnung für den Mehrbedarf an Versorgung. */
+  skipExtraSupply?: boolean;
 }
 
 export interface RecipeResult {
@@ -67,6 +69,8 @@ export interface Bottleneck {
   kind: 'supply' | 'machines' | 'no-source';
   id: string;
   message: string;
+  /** Nur bei voll ausgeschöpfter Versorgung: zusätzlich nötige Menge pro Minute, damit alle Ziele erreichbar sind. */
+  extraPerMin?: number;
 }
 
 export interface SolveResult {
@@ -313,6 +317,28 @@ export function solveProduction(gd: GameDataIndex, plan: ProductionPlan, opts: S
   for (const [i, s] of supplyOf) {
     if (s.max !== null && s.max > 0 && get(`s:${i}`) >= s.max - 1e-6 && (maximize || [...itemRes.values()].some((r) => r.shortfall > EPS)))
       bottlenecks.push({ kind: 'supply', id: i, message: tr('{item}: Versorgung voll ausgeschöpft ({max}/min).', { item: gd.name(i), max: formatNumber(s.max, 3) }) });
+  }
+  // Mehrbedarf: Versorgungsgrenzen aufheben, die voll ausgeschöpft sind, und neu rechnen
+  if (!maximize && !opts.skipExtraSupply && [...itemRes.values()].some((r) => r.shortfall > EPS)) {
+    const full = bottlenecks.filter((b) => b.kind === 'supply' && supplyOf.get(b.id)?.max);
+    if (full.length) {
+      const ids = new Set(full.map((b) => b.id));
+      const relaxed = solveProduction(
+        gd,
+        { ...plan, supplies: plan.supplies.map((x) => (ids.has(x.itemId) ? { ...x, maxPerMin: null } : x)) },
+        { ...opts, skipExtraSupply: true },
+      );
+      if (relaxed.status === 'optimal' && !relaxed.items.some((r) => r.shortfall > EPS)) {
+        for (const b of full) {
+          const need = relaxed.items.find((r) => r.itemId === b.id)?.supplied ?? 0;
+          const extra = need - (supplyOf.get(b.id)!.max ?? 0);
+          if (extra > 1e-6) {
+            b.extraPerMin = extra;
+            b.message += ' ' + tr('Für alle Ziele nötig: {need}/min, also {extra}/min mehr.', { need: formatNumber(need, 3), extra: formatNumber(extra, 3) });
+          }
+        }
+      }
+    }
   }
   for (const v of variants) {
     const cap = v.capacity ?? limits.get(v.recipe.id);

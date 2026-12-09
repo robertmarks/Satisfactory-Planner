@@ -268,3 +268,20 @@ describe('Produktionsplan ↔ Fabrik', () => {
     expect(of('Recipe_IronPlate_C').every((b) => b.placement)).toBe(true);
   });
 });
+
+describe('Mehrbedarf an Versorgung', () => {
+  it('nennt, wie viel mehr eines begrenzten Rohstoffs für das Ziel nötig ist', () => {
+    const pl = plan({
+      targets: [{ itemId: 'Desc_IronPlate_C', ratePerMin: 900 }],
+      supplies: [{ itemId: 'Desc_OreIron_C', maxPerMin: 1000, origin: 'local' }],
+      disabledRecipes: ['Recipe_Iron_Limestone_C'],
+    });
+    const res = solveProduction(gd, pl);
+    const b = res.bottlenecks.find((x) => x.id === 'Desc_OreIron_C');
+    expect(res.items.some((i) => i.shortfall > 1e-6)).toBe(true);
+    expect(b?.extraPerMin).toBeCloseTo(350, 3);
+    // Mit der Grenze plus Mehrbedarf ist das Ziel erreichbar
+    const ok = solveProduction(gd, { ...pl, supplies: [{ itemId: 'Desc_OreIron_C', maxPerMin: 1000 + b!.extraPerMin! + 1e-6, origin: 'local' }] });
+    expect(ok.items.some((i) => i.shortfall > 1e-6)).toBe(false);
+  });
+});
