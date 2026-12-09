@@ -330,7 +330,8 @@ function PowerPlants({ plan, result }: { plan: ProductionPlan; result: SolveResu
             <span className="dim small-text">
               {fmtNum((r?.generator?.powerMW ?? 0) * x.count, 1)} MW · {r?.inputs.map((a) => `${fmtNum(a.amount * x.count, 2)} ${unit(gd, a.item)} ${gd.name(a.item)}`).join(', ')}
             </span>
-            <button className="small" onClick={() => set(gens.filter((_, k) => k !== i))}>
+            {/* mousedown default prevented: otherwise the count field blurs first, commits, and the layout shift makes the tap miss the button */}
+            <button className="small" onMouseDown={(e) => e.preventDefault()} onClick={() => set(gens.filter((_, k) => k !== i))}>
               ✕
             </button>
           </div>
