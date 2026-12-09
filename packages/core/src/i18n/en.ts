@@ -118,6 +118,7 @@ export const CORE_EN: Record<string, string> = {
   'Solver-Status: {status}': 'Solver status: {status}',
   '{item}: kein zulässiges Rezept und keine Zulieferung.': '{item}: no allowed recipe and no supply.',
   '{item}: Versorgung voll ausgeschöpft ({max}/min).': '{item}: supply fully used ({max}/min).',
+  'Nur eingetragene Versorgung verfügbar; Rohstoffe ohne Eintrag zählen als 0.': 'Only listed supplies are available; resources without an entry count as 0.',
   'Für alle Ziele nötig: {need}/min, also {extra}/min mehr.': 'Needed for all targets: {need}/min, i.e. {extra}/min more.',
   '{recipe}: Maschinengrenze erreicht ({cap}).': '{recipe}: machine limit reached ({cap}).',
   'Maximale Skalierung: {scale} × Zielverhältnis.': 'Maximum scale: {scale} × target ratio.',

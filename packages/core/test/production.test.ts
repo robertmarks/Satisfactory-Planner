@@ -285,3 +285,14 @@ describe('Extra supply needed', () => {
     expect(ok.items.some((i) => i.shortfall > 1e-6)).toBe(false);
   });
 });
+
+describe('Strict supply', () => {
+  it('counts resources without a supply entry as zero', () => {
+    const base = plan({ targets: [{ itemId: 'Desc_IronPlate_C', ratePerMin: 60 }], disabledRecipes: ['Recipe_Iron_Limestone_C'] });
+    expect(solveProduction(gd, base).items.some((i) => i.shortfall > 1e-6)).toBe(false);
+    const strict = solveProduction(gd, { ...base, strictSupply: true });
+    expect(strict.items.some((i) => i.shortfall > 1e-6)).toBe(true);
+    const fed = solveProduction(gd, { ...base, strictSupply: true, supplies: [{ itemId: 'Desc_OreIron_C', maxPerMin: 1000, origin: 'local' }] });
+    expect(fed.items.some((i) => i.shortfall > 1e-6)).toBe(false);
+  });
+});

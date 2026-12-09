@@ -294,6 +294,8 @@ export const ProductionPlanSchema = z.object({
   suggestAlternates: z.boolean().default(false),
   /** Maschinen der Fabrik automatisch an den Plan anpassen (Anzahl und Takt, nie platzierte Gebäude verschieben). */
   syncFactory: z.boolean().optional(),
+  /** Only listed supplies are available (resources without an entry count as zero; water stays unlimited). */
+  strictSupply: z.boolean().optional(),
 });
 export type ProductionPlan = z.infer<typeof ProductionPlanSchema>;
 

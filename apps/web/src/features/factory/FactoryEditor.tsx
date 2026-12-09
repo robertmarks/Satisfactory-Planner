@@ -1179,6 +1179,10 @@ function PlanEditor() {
                   <button onClick={run('factory.floorDown')}>{t('Ebene runter')}</button>
                 </div>
                 <div className="more-row">
+                  <button onClick={() => useProjectStore.getState().apply(t('Stockwerk hinzufügen'), (d) => ops.addFloor(d, factoryId))}>+ {t('Ebene')}</button>
+                  <button onClick={() => useProjectStore.getState().apply(t('Stockwerk hinzufügen'), (d) => ops.addFloor(d, factoryId, { kind: 'logistics' }))}>+ {t('Logistik')}</button>
+                </div>
+                <div className="more-row">
                   <button onClick={run('factory.measure')}>{t('Messen')}</button>
                   <button onClick={run('factory.vertical')}>{t('Pumpe senkrecht/waagrecht')}</button>
                 </div>

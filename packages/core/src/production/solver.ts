@@ -125,11 +125,14 @@ export function solveProduction(gd: GameDataIndex, plan: ProductionPlan, opts: S
     tr('Somersloops nur bei „vorhandene Maschinen“ berücksichtigt.'),
     tr('Wasser gilt als unbegrenzt verfügbar, sofern keine Obergrenze angegeben ist.'),
   ];
+  if (plan.strictSupply && plan.mode !== 'maximize') assumptions.push(tr('Nur eingetragene Versorgung verfügbar; Rohstoffe ohne Eintrag zählen als 0.'));
   const lockedGen = plan.power.generators.filter((g) => g.count > 0 && opts.locked?.has(g.recipeId));
   const generators = plan.power.generators.filter((g) => g.count > 0 && gd.recipe(g.recipeId)?.generator && !opts.locked?.has(g.recipeId));
   if (lockedGen.length) assumptions.push(tr('Nicht freigeschaltete Kraftwerke bleiben unberücksichtigt: {list}.', { list: lockedGen.map((g) => gd.name(g.recipeId)).join(', ') }));
   if (generators.length) assumptions.push(tr('Kraftwerke mit vorgegebener Anzahl bei 100 % Takt; der Strombedarf der Maschinen wird nicht gegengerechnet.'));
   const maximize = plan.mode === 'maximize';
+  // Only listed supplies are available (always in maximize mode, optionally in target mode)
+  const limitedSupply = maximize || !!plan.strictSupply;
   const recipes = allowedRecipes(gd, plan, opts.locked);
 
   // Rezeptvarianten (bei vorhandenen Maschinen je Somersloop-Stufe)
@@ -212,7 +215,7 @@ export function solveProduction(gd: GameDataIndex, plan: ProductionPlan, opts: S
     const sup = supplyOf.get(i);
     const isResource = item?.isResource ?? false;
     // Versorgung: Rohstoffe (target: unbegrenzt, maximize: nur angegebene; Wasser immer) und angegebene Zulieferungen
-    if (sup || (isResource && (!maximize || i === 'Desc_Water_C'))) {
+    if (sup || (isResource && (!limitedSupply || i === 'Desc_Water_C'))) {
       const coef = new Map<string, number>([[`i:${i}`, 1]]);
       const w = sup?.origin === 'import' ? 0.01 : isResource ? resourceWeight(gd, i) : 0.01;
       coef.set('cost', weights.resources * w);
@@ -301,7 +304,7 @@ export function solveProduction(gd: GameDataIndex, plan: ProductionPlan, opts: S
   // Fehlende Quellen: von jeder Fehlmenge aus die Vorprodukte zurückverfolgen
   const producers = (item: string) => variants.filter((v) => v.recipe.outputs.some((o) => o.item === item));
   const hasSource = (item: string) =>
-    supplyOf.has(item) || (gd.item(item)?.isResource && (!maximize || item === 'Desc_Water_C')) || producers(item).length > 0;
+    supplyOf.has(item) || (gd.item(item)?.isResource && (!limitedSupply || item === 'Desc_Water_C')) || producers(item).length > 0;
   const visited = new Set<string>();
   const queue = [...itemRes.values()].filter((r) => r.shortfall > EPS).map((r) => r.itemId);
   while (queue.length) {

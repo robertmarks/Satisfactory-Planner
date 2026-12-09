@@ -175,6 +175,12 @@ function PlanSettings({ plan }: { plan: ProductionPlan }) {
         <input type="checkbox" checked={plan.limitToExistingMachines} onChange={(e) => upd(t('Maschinengrenze'), { limitToExistingMachines: e.target.checked })} />
         {t('Nur vorhandene Maschinen der Fabrik')}
       </label>
+      {plan.mode !== 'maximize' && (
+        <label className="check-row" title={t('Rohstoffe ohne Versorgungseintrag zählen als 0 statt unbegrenzt; fehlende Versorgung wird als Fehlmenge gemeldet')}>
+          <input type="checkbox" checked={!!plan.strictSupply} onChange={(e) => upd(t('Strenge Versorgung'), { strictSupply: e.target.checked })} />
+          {t('Nur eingetragene Versorgung verwenden')}
+        </label>
+      )}
       <label className="check-row" title={t('Zeigt Alternativrezepte, die den gewichteten Rohstoffbedarf senken (bzw. beim Maximieren mehr ermöglichen)')}>
         <input type="checkbox" checked={plan.suggestAlternates} onChange={(e) => upd(t('Alternativen vorschlagen'), { suggestAlternates: e.target.checked })} />
         {t('Alternativrezepte vorschlagen')}
@@ -473,6 +479,14 @@ function ResultView({ plan, result }: { plan: ProductionPlan; result: SolveResul
   const [view, setView] = useState<'table' | 'diagram'>('table');
   const [sort, setSort] = useState<ItemSort>('raw-first');
   const ok = result.status === 'optimal' && !result.items.some((i) => i.shortfall > 1e-6);
+  // Raw resources the plan draws on, and whether a supply limit is entered for them
+  const rawDemand = useMemo(
+    () =>
+      result.items
+        .filter((i) => i.supplied > 1e-6 && gd.item(i.itemId)?.isResource && i.itemId !== 'Desc_Water_C')
+        .map((i) => ({ itemId: i.itemId, supplied: i.supplied, limit: plan.supplies.find((s) => s.itemId === i.itemId)?.maxPerMin ?? null })),
+    [gd, result, plan.supplies],
+  );
   const stages = useMemo(() => itemStages(gd, result), [gd, result]);
   const items = useMemo(() => sortItems(gd, result.items, sort, stages), [gd, result, sort, stages]);
   const recipes = useMemo(() => {
@@ -508,6 +522,17 @@ function ResultView({ plan, result }: { plan: ProductionPlan; result: SolveResul
           </span>
         )}
       </div>
+      {rawDemand.length > 0 && (
+        <p className="raw-demand">
+          <strong>{t('Rohstoffbedarf')}:</strong>{' '}
+          {rawDemand.map((r, k) => (
+            <span key={r.itemId}>
+              {k > 0 && ' · '}
+              {gd.name(r.itemId)} {fmtNum(r.supplied, 3)}/min {r.limit === null && <span className="neg">({t('keine Grenze eingetragen')})</span>}
+            </span>
+          ))}
+        </p>
+      )}
       {result.bottlenecks.length > 0 && (
         <ul className="bottlenecks">
           {result.bottlenecks.map((b) => (
