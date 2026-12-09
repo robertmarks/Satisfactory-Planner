@@ -1,7 +1,7 @@
-import { factoryOps as ops } from "@satis/core";
-import { useProjectStore } from "../../state/projectStore";
-import { useUiStore } from "../../state/uiStore";
-import { t } from "../../i18n";
+import { factoryOps as ops } from '@satis/core';
+import { useProjectStore } from '../../state/projectStore';
+import { useUiStore } from '../../state/uiStore';
+import { t } from '../../i18n';
 
 /** Alle Fabriken des Projekts auf einen Blick, mit Löschen je Zeile (auch gut mit dem Finger bedienbar). */
 export function FactoriesDialog({ onClose }: { onClose: () => void }) {
@@ -14,37 +14,28 @@ export function FactoriesDialog({ onClose }: { onClose: () => void }) {
     if (
       !f ||
       !window.confirm(
-        t("Fabrik „{name}“ mit allen Gebäuden löschen? (Rückgängig möglich)", {
+        t('Fabrik „{name}“ mit allen Gebäuden löschen? (Rückgängig möglich)', {
           name: f.name,
         }),
       )
     )
       return;
-    apply(t("Fabrik löschen"), (d) => ops.removeFactory(d, id));
+    apply(t('Fabrik löschen'), (d) => ops.removeFactory(d, id));
     const ui = useUiStore.getState();
     if (ui.factoryId === id) {
-      const rest = Object.values(
-        useProjectStore.getState().project!.factories,
-      )[0];
+      const rest = Object.values(useProjectStore.getState().project!.factories)[0];
       ui.setFactory(rest?.id ?? null, rest?.floorIds[0] ?? null);
     }
   };
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <div
-        className="dialog"
-        role="dialog"
-        aria-label={t("Fabriken verwalten")}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="dialog" role="dialog" aria-label={t('Fabriken verwalten')} onClick={(e) => e.stopPropagation()}>
         <div className="dialog-head">
-          <h2>{t("Fabriken verwalten")}</h2>
-          <button onClick={onClose}>{t("Schließen")}</button>
+          <h2>{t('Fabriken verwalten')}</h2>
+          <button onClick={onClose}>{t('Schließen')}</button>
         </div>
         <div className="dialog-body factories-list">
-          {factories.length === 0 && (
-            <p className="dim">{t("Keine Fabriken im Projekt.")}</p>
-          )}
+          {factories.length === 0 && <p className="dim">{t('Keine Fabriken im Projekt.')}</p>}
           {factories.map((f) => (
             <div key={f.id} className="factories-row">
               <button
@@ -56,13 +47,13 @@ export function FactoriesDialog({ onClose }: { onClose: () => void }) {
               >
                 <strong>{f.name}</strong>
                 <span className="dim small-text">
-                  {t("{n} Gebäude", {
+                  {t('{n} Gebäude', {
                     n: buildings.filter((b) => b.factoryId === f.id).length,
                   })}
                 </span>
               </button>
               <button className="danger" onClick={() => remove(f.id)}>
-                {t("Löschen")}
+                {t('Löschen')}
               </button>
             </div>
           ))}

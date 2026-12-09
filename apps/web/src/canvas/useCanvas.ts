@@ -3,8 +3,8 @@
  * Verschieben der Ansicht. Werkzeuge erhalten Zeigerereignisse in
  * Weltkoordinaten.
  */
-import { useCallback, useEffect, useRef } from "react";
-import { Viewport, type Vec } from "./viewport";
+import { useCallback, useEffect, useRef } from 'react';
+import { Viewport, type Vec } from './viewport';
 
 export interface PointerInfo {
   screen: Vec;
@@ -30,7 +30,7 @@ export interface CanvasHandlers {
    * Opts the canvas into touch gestures and says what a one-finger drag does:
    * 'pan' moves the view, 'tool' drags like a mouse, 'aim' moves the preview and clicks on release.
    */
-  onTouchDrag?(start: PointerInfo): "pan" | "tool" | "aim";
+  onTouchDrag?(start: PointerInfo): 'pan' | 'tool' | 'aim';
   /** Touch acts as if Shift were held (taps toggle, drags add a selection box). */
   touchShift?(): boolean;
   /** Mausrad für Werkzeuge; liefert true, wenn das Rad verbraucht wurde (dann kein Zoom). */
@@ -56,7 +56,7 @@ export function useCanvas(handlers: CanvasHandlers) {
   useEffect(() => {
     const canvas = canvasRef.current!;
     const vp = vpRef.current;
-    const ctx = canvas.getContext("2d")!;
+    const ctx = canvas.getContext('2d')!;
     let raf = 0;
     let panning: { x: number; y: number } | null = null;
     let spaceDown = false;
@@ -97,31 +97,13 @@ export function useCanvas(handlers: CanvasHandlers) {
     const info = (e: PointerEvent | MouseEvent): PointerInfo => {
       const rect = canvas.getBoundingClientRect();
       const screen = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-      return {
-        screen,
-        world: vp.toWorld(screen),
-        button: e.button,
-        shift:
-          e.shiftKey ||
-          ("pointerType" in e &&
-            e.pointerType === "touch" &&
-            !!handlersRef.current.touchShift?.()),
-        ctrl: e.ctrlKey || e.metaKey,
-        alt: e.altKey,
-        touch: "pointerType" in e && e.pointerType === "touch",
-      };
+      return { screen, world: vp.toWorld(screen), button: e.button, shift: e.shiftKey || (('pointerType' in e && e.pointerType === 'touch') && !!handlersRef.current.touchShift?.()), ctrl: e.ctrlKey || e.metaKey, alt: e.altKey, touch: 'pointerType' in e && e.pointerType === 'touch' };
     };
 
     // Touch: nothing acts on finger-down, so a second finger can still turn it into a pinch.
     const fingers = new Map<number, Vec>();
-    let gesture: {
-      id: number;
-      start: PointerInfo;
-      at: Vec;
-      mode: "wait" | "pan" | "tool" | "aim" | "done";
-    } | null = null;
-    const isTouch = (e: PointerEvent) =>
-      e.pointerType === "touch" && !!handlersRef.current.onTouchDrag;
+    let gesture: { id: number; start: PointerInfo; at: Vec; mode: 'wait' | 'pan' | 'tool' | 'aim' | 'done' } | null = null;
+    const isTouch = (e: PointerEvent) => e.pointerType === 'touch' && !!handlersRef.current.onTouchDrag;
     const local = (e: PointerEvent): Vec => {
       const rect = canvas.getBoundingClientRect();
       return { x: e.clientX - rect.left, y: e.clientY - rect.top };
@@ -133,16 +115,10 @@ export function useCanvas(handlers: CanvasHandlers) {
     const touchDown = (e: PointerEvent) => {
       canvas.setPointerCapture(e.pointerId);
       fingers.set(e.pointerId, local(e));
-      if (fingers.size === 1)
-        gesture = {
-          id: e.pointerId,
-          start: info(e),
-          at: local(e),
-          mode: "wait",
-        };
+      if (fingers.size === 1) gesture = { id: e.pointerId, start: info(e), at: local(e), mode: 'wait' };
       else if (gesture) {
-        if (gesture.mode === "tool") handlersRef.current.onPointerCancel?.();
-        gesture.mode = "done";
+        if (gesture.mode === 'tool') handlersRef.current.onPointerCancel?.();
+        gesture.mode = 'done';
       }
     };
     const touchMove = (e: PointerEvent) => {
@@ -152,10 +128,7 @@ export function useCanvas(handlers: CanvasHandlers) {
       if (fingers.size >= 2) {
         const pair = () => {
           const [a, b] = [...fingers.values()] as [Vec, Vec];
-          return {
-            mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-            dist: Math.hypot(a.x - b.x, a.y - b.y),
-          };
+          return { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, dist: Math.hypot(a.x - b.x, a.y - b.y) };
         };
         const p = pair();
         fingers.set(e.pointerId, now);
@@ -167,15 +140,14 @@ export function useCanvas(handlers: CanvasHandlers) {
       }
       fingers.set(e.pointerId, now);
       const g = gesture;
-      if (!g || g.id !== e.pointerId || g.mode === "done") return;
-      if (g.mode === "wait") {
-        if (Math.hypot(now.x - g.start.screen.x, now.y - g.start.screen.y) < 10)
-          return;
+      if (!g || g.id !== e.pointerId || g.mode === 'done') return;
+      if (g.mode === 'wait') {
+        if (Math.hypot(now.x - g.start.screen.x, now.y - g.start.screen.y) < 10) return;
         handlersRef.current.onPointerMove?.(g.start);
         g.mode = handlersRef.current.onTouchDrag!(g.start);
-        if (g.mode === "tool") handlersRef.current.onPointerDown?.(g.start);
+        if (g.mode === 'tool') handlersRef.current.onPointerDown?.(g.start);
       }
-      if (g.mode === "pan") {
+      if (g.mode === 'pan') {
         vp.panBy(now.x - g.at.x, now.y - g.at.y);
         changed();
       } else handlersRef.current.onPointerMove?.(info(e));
@@ -189,10 +161,10 @@ export function useCanvas(handlers: CanvasHandlers) {
       gesture = null;
       const h = handlersRef.current;
       if (cancelled) {
-        if (g.mode === "tool") h.onPointerCancel?.();
-      } else if (g.mode === "tool") h.onPointerUp?.(info(e));
-      else if (g.mode === "wait" || g.mode === "aim") {
-        const at = g.mode === "wait" ? g.start : info(e);
+        if (g.mode === 'tool') h.onPointerCancel?.();
+      } else if (g.mode === 'tool') h.onPointerUp?.(info(e));
+      else if (g.mode === 'wait' || g.mode === 'aim') {
+        const at = g.mode === 'wait' ? g.start : info(e);
         h.onPointerMove?.(at);
         h.onPointerDown?.(at);
         h.onPointerUp?.(at);
@@ -228,8 +200,7 @@ export function useCanvas(handlers: CanvasHandlers) {
     };
     const onUp = (e: PointerEvent) => {
       if (isTouch(e)) return touchEnd(e, false);
-      if (canvas.hasPointerCapture(e.pointerId))
-        canvas.releasePointerCapture(e.pointerId);
+      if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
       if (panning) {
         panning = null;
         return;
@@ -242,12 +213,7 @@ export function useCanvas(handlers: CanvasHandlers) {
       // Umschalt + Rad liefert in manchen Browsern deltaX statt deltaY
       // Zeilen- bzw. Seitenmodus (z. B. Firefox) in Pixel umrechnen
       const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 100 : 1;
-      if (
-        handlersRef.current.onWheel?.({
-          ...info(e),
-          deltaY: (e.deltaY || e.deltaX) * unit,
-        })
-      ) {
+      if (handlersRef.current.onWheel?.({ ...info(e), deltaY: (e.deltaY || e.deltaX) * unit })) {
         dirty.current = true;
         return;
       }
@@ -257,45 +223,44 @@ export function useCanvas(handlers: CanvasHandlers) {
       handlersRef.current.onViewportChange?.(vp);
       dirty.current = true;
     };
-    const onDbl = (e: MouseEvent) =>
-      handlersRef.current.onDoubleClick?.(info(e));
+    const onDbl = (e: MouseEvent) => handlersRef.current.onDoubleClick?.(info(e));
     const onContext = (e: MouseEvent) => e.preventDefault();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === "Space" && document.activeElement === canvas) {
+      if (e.code === 'Space' && document.activeElement === canvas) {
         spaceDown = true;
-        canvas.style.cursor = "grab";
+        canvas.style.cursor = 'grab';
         e.preventDefault();
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code === "Space") {
+      if (e.code === 'Space') {
         spaceDown = false;
-        canvas.style.cursor = "";
+        canvas.style.cursor = '';
       }
     };
 
-    if (handlersRef.current.onTouchDrag) canvas.style.touchAction = "none";
-    canvas.addEventListener("pointercancel", onCancel);
-    canvas.addEventListener("pointerdown", onDown);
-    canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("pointerup", onUp);
-    canvas.addEventListener("wheel", onWheel, { passive: false });
-    canvas.addEventListener("dblclick", onDbl);
-    canvas.addEventListener("contextmenu", onContext);
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
+    if (handlersRef.current.onTouchDrag) canvas.style.touchAction = 'none';
+    canvas.addEventListener('pointercancel', onCancel);
+    canvas.addEventListener('pointerdown', onDown);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerup', onUp);
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    canvas.addEventListener('dblclick', onDbl);
+    canvas.addEventListener('contextmenu', onContext);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      canvas.removeEventListener("pointercancel", onCancel);
-      canvas.removeEventListener("pointerdown", onDown);
-      canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("pointerup", onUp);
-      canvas.removeEventListener("wheel", onWheel);
-      canvas.removeEventListener("dblclick", onDbl);
-      canvas.removeEventListener("contextmenu", onContext);
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
+      canvas.removeEventListener('pointercancel', onCancel);
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('wheel', onWheel);
+      canvas.removeEventListener('dblclick', onDbl);
+      canvas.removeEventListener('contextmenu', onContext);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
     };
   }, []);
 
