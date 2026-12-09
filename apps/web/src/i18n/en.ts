@@ -1,5 +1,6 @@
 /** Englische Übersetzungen der Oberfläche (deutscher Quelltext → Englisch). Erzeugt aus den t()-Texten, gepflegt von Hand. */
 export const UI_EN: Record<string, string> = {
+  "Mehrfachauswahl": "Select several",
   "{n} Projekte endgültig löschen?": "Permanently delete {n} projects?",
   "{n} ausgewählte löschen": "Delete {n} selected",
   "Auswahl aufheben": "Clear selection",

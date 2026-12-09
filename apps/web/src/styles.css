@@ -1981,3 +1981,4 @@ option.locked {
     min-height: 40px;
   }
 }
+.touch-bar button.active { outline: 2px solid var(--accent); }
