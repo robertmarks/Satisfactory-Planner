@@ -1982,3 +1982,35 @@ option.locked {
   }
 }
 .touch-bar button.active { outline: 2px solid var(--accent); }
+
+/* More panel (phone): keyboard-only actions */
+.more-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 56px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  background: var(--overlay);
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .more-panel {
+    display: flex;
+  }
+}
+.more-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.more-panel button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.nudge-pad {
+  display: flex;
+  gap: 4px;
+}

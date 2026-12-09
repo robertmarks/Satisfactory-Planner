@@ -111,6 +111,9 @@ function PlanEditor() {
   const [multi, setMulti] = useState(false);
   const multiRef = useRef(false);
   multiRef.current = multi;
+  // Phone: "More" panel with the actions that otherwise need a keyboard
+  const [moreOpen, setMoreOpen] = useState(false);
+  const hasClipboard = useUiStore((s) => !!s.clipboard);
   const actionRef = useRef<(action: string) => void>(() => undefined);
 
   const scene = useMemo(() => buildScene(project, gd, factoryId, floorId), [project, gd, factoryId, floorId]);
@@ -1147,7 +1150,43 @@ function PlanEditor() {
           </>
         )}
         <button onClick={() => actionRef.current('factory.fit')}>{t('Einpassen')}</button>
+        <button className={moreOpen ? 'active' : ''} aria-pressed={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>
+          {t('Mehr')}
+        </button>
       </div>
+      {moreOpen && (
+        <div className="more-panel" role="group" aria-label={t('Mehr')}>
+          {(() => {
+            const run = (a: string) => () => actionRef.current(a);
+            const hasSel = selection.length > 0;
+            const isSelect = tool.kind === 'select';
+            return (
+              <>
+                <div className="more-row">
+                  <button disabled={!hasSel || !isSelect} onClick={run('factory.copy')}>{t('Kopieren')}</button>
+                  <button disabled={!hasClipboard} onClick={run('factory.paste')}>{t('Einfügen')}</button>
+                  <button disabled={!hasSel || !isSelect} onClick={run('factory.unplace')}>{t('Aufstellung aufheben')}</button>
+                  <button onClick={run('factory.rotateBack')}>{t('Zurückdrehen')}</button>
+                </div>
+                <div className="more-row">
+                  <div className="nudge-pad">
+                    <button aria-label={t('Nach oben')} disabled={!hasSel} onClick={run('factory.up')}>↑</button>
+                    <button aria-label={t('Nach links')} disabled={!hasSel} onClick={run('factory.left')}>←</button>
+                    <button aria-label={t('Nach unten')} disabled={!hasSel} onClick={run('factory.down')}>↓</button>
+                    <button aria-label={t('Nach rechts')} disabled={!hasSel} onClick={run('factory.right')}>→</button>
+                  </div>
+                  <button onClick={run('factory.floorUp')}>{t('Ebene hoch')}</button>
+                  <button onClick={run('factory.floorDown')}>{t('Ebene runter')}</button>
+                </div>
+                <div className="more-row">
+                  <button onClick={run('factory.measure')}>{t('Messen')}</button>
+                  <button onClick={run('factory.vertical')}>{t('Pumpe senkrecht/waagrecht')}</button>
+                </div>
+              </>
+            );
+          })()}
+        </div>
+      )}
       <div className="editor-status">
         <span ref={statusRef} />
         <span className="editor-hint">{toolHint(tool)}</span>
