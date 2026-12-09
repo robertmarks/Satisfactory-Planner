@@ -2014,3 +2014,16 @@ option.locked {
   display: flex;
   gap: 4px;
 }
+
+/* Phone: keep the save status from overlapping the undo/redo buttons */
+@media (max-width: 700px) {
+  .save-status {
+    min-width: 0;
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 0 1 auto;
+    text-align: left;
+  }
+}
